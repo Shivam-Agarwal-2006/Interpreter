@@ -54,7 +54,17 @@ void Lexer::scanToken()
         break;
 
     case '/':
-        addToken(TokenType::DIVIDE);
+        if (match('/'))
+        {
+            while (!isAtEnd() && source[current] != '\n')
+            {
+                advance();
+            }
+        }
+        else
+        {
+            addToken(TokenType::DIVIDE);
+        }
         break;
 
     case '(':
@@ -108,6 +118,9 @@ void Lexer::scanToken()
             addToken(TokenType::OR);
         else
             throw runtime_error("Expected '|' after '|'");
+        break;
+    case '"':
+        scanString();
         break;
     case ' ':
     case '\r':
@@ -223,4 +236,38 @@ void Lexer::scanIdentifier()
         addToken(TokenType::NULL_VALUE);
     else
         addToken(TokenType::IDENTIFIER);
+}
+
+void Lexer::scanString()
+{
+    while (!isAtEnd() && source[current] != '"')
+    {
+        if (source[current] == '\\')
+        {
+            advance();
+
+            if (isAtEnd())
+                throw runtime_error("Unterminated string");
+
+            char escaped = advance();
+
+            if (escaped != 'n' && escaped != 't' &&
+                escaped != '"' && escaped != '\\')
+            {
+                throw runtime_error("Invalid escape sequence");
+            }
+        }
+        else
+        {
+            advance();
+        }
+    }
+
+    if (isAtEnd())
+        throw runtime_error("Unterminated string");
+
+    // Consume the closing quotation mark.
+    advance();
+
+    addToken(TokenType::STRING);
 }

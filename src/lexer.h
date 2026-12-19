@@ -31,6 +31,7 @@ private:
     void scanIdentifier();
     bool isAlpha(char ch);
     bool isAlphaNumeric(char ch);
+    void scanString();
 
 public:
     Lexer(string source_);
